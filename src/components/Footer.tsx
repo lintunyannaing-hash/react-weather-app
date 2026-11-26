@@ -44,8 +44,8 @@ const Footer = () => {
 
                     <li>
                         <a 
-                            href="mailto:feedback@example.com"
-                            className="inline-flex flex items-center gap-1 text-[10px] text-slate-500 transition hover:text-sky-600"
+                            href="lintunyannaing@gmail.com"
+                            className="inline-flex items-center gap-1 text-[10px] text-slate-500 transition hover:text-sky-600"
                         >
                             Feedback
                             <span aria-hidden="true">›</span>

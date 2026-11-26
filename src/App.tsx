@@ -51,7 +51,7 @@ const App = () => {
   return (
     <div className="min-h-screen bg-[#f5f7f8]">
       <Navbar />
-      <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <main id="overview" className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         
         {isLoading && (
           <p className="py-10 text-center text-sm text-slate-500">
