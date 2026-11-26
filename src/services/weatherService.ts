@@ -52,6 +52,7 @@ export const getWeatherData = async (
     ].join(","),
 
     timezone: "auto",
+    timezone_abbreviation: "auto",
     forecast_days: "7",
     });
 

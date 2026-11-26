@@ -40,6 +40,7 @@ export interface WeatherResponse {
     latitude: number;
     longitude: number;
     timezone: string;
+    timezone_abbreviation: string;
     utc_offset_seconds: number,
     current: CurrentWeatherData;
     hourly: HourlyWeatherData;

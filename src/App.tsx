@@ -26,6 +26,28 @@ const App = () => {
   } = useAirQuality(DEFAULT_LATITUDE, DEFAULT_LONGITUDE);
 
 
+  // Format time for content above the Footer
+  const formatApiTime = (apiTime: string): string => {
+    const [datePart, timePart] = apiTime.split("T");
+
+    const [year, month, day] = datePart.split("-").map(Number);
+    const [hours, minutes] = timePart.split(":").map(Number);
+
+    // Create a date using UTC to preserve the API's local clock time.
+    const date = new Date(Date.UTC(year, month - 1, day, hours, minutes));
+
+    return new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+      timeZone: "UTC",
+    }).format(date);
+  };
+
+  const updatedTime = data
+    ? formatApiTime(data.current.time)
+    : "--";
+
   return (
     <div className="min-h-screen bg-[#f5f7f8]">
       <Navbar />
@@ -37,9 +59,21 @@ const App = () => {
           </p>
         )}
 
+        {isAirQualityLoading && (
+          <p className="py-15 text-center text-sm text-slate-500">
+            Loading Air Quality data...
+          </p>
+        )}
+
         {error && (
           <p role="alert" className="'py-10 text-center text-sm text-red-600">
             Unable to load weather data: {error}
+          </p>
+        )}
+
+        {airQualityError && (
+          <p role="alert" className="'py-105text-center text-sm text-red-600">
+            Unable to load Air Quality data: {error}
           </p>
         )}
 
@@ -61,15 +95,15 @@ const App = () => {
 
         <div className="flex items-center justify-between">
           <p className="text-[10px] text-slate-500 font-medium">
-            Weather for the way you live. Forecast data from OpenWeather.
+            Weather for the way you live. Forecast data from Open-Meteo.
           </p>
 
           <p className="text-[10px] text-slate-500 font-medium">
-            All time in PDT . Updated at 10:42 AM
+            All time in {data?.timezone_abbreviation} . Updated at {updatedTime}
           </p>
         </div>
       </main>
-      <Footer />
+      <Footer />                           
     </div>
   )
 }
