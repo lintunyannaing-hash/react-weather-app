@@ -5,7 +5,6 @@ import {
     Leaf,
     Sunrise,
     Eye,
-    ArrowLeft,
 } from "lucide-react";
 
 import type { WeatherResponse } from "../types/weather";
@@ -368,8 +367,7 @@ const WeatherDetails = ({weather, airQuality}: WeatherDetailsProps) => {
                     </span>
                 </div>
 
-                <div className="mt-auto flex items-center justify-between gap-2">
-
+                <div className="mt-auto">
                     <div>
                         <p className="font-medium text-[12px] text-[#294454]">
                             {calculateWindDirection(windDirection_10m)}
@@ -379,15 +377,6 @@ const WeatherDetails = ({weather, airQuality}: WeatherDetailsProps) => {
                             Gusts up to {windGusts} km/h
                         </p>
                     </div>
-
-                    {/* -------------------- Need to make this Arrow => active */}
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-sky-200">
-                        <ArrowLeft
-                            size={19}
-                            className="text-sky-600"
-                        />
-                    </div>
-                    {/* ----------------------------------------------------------------- */}
                 </div>
             </article>
 
