@@ -1,4 +1,5 @@
-
+import { useState } from "react";
+import type { Location } from "./types/location";
 import CurrentWeather from "./components/CurrentWeather";
 import Footer from "./components/Footer";
 import HourlyForecast from "./components/HourlyForecast";
@@ -9,21 +10,38 @@ import WeeklyForecast from "./components/WeeklyForecast";
 import { useWeather } from "./hooks/useWeather";
 import { useAirQuality } from "./hooks/useAirQuality";
 
+import type { TemperatureUnit } from "./types/weather";
+
 // Default location for San Franciso
 const DEFAULT_LATITUDE = 37.7749;
 const DEFAULT_LONGITUDE = -122.4149;
 
 const App = () => {
 
+  // Temperature Unit
+  const [unit, setUnit] = useState<TemperatureUnit>('C');
+
+  // Selected Location form Search Input
+  const [selectedLocation, setSelectedLocation] = useState<Location>({
+    id: 0,
+    name: "San Francisco",
+    latitude: DEFAULT_LATITUDE,
+    longitude: DEFAULT_LONGITUDE,
+    country: "United States",
+  });
+
   // Weather State
-  const { data, isLoading, error } = useWeather();
+  const { data, isLoading, error } = useWeather(
+    selectedLocation.latitude,
+    selectedLocation.longitude,
+  );
 
   // Air quality state
   const {
       data: airQualityData,
       isLoading: isAirQualityLoading,
       error: airQualityError,
-  } = useAirQuality(DEFAULT_LATITUDE, DEFAULT_LONGITUDE);
+  } = useAirQuality(selectedLocation.latitude, selectedLocation.longitude);
 
 
   // Format time for content above the Footer
@@ -50,7 +68,11 @@ const App = () => {
 
   return (
     <div className="min-h-screen bg-[#f5f7f8]">
-      <Navbar />
+      <Navbar 
+        onLocationSelect={setSelectedLocation} 
+        unit={unit}
+        onUnitChange={setUnit}
+      />
       <main id="overview" className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         
         {isLoading && (
@@ -66,29 +88,29 @@ const App = () => {
         )}
 
         {error && (
-          <p role="alert" className="'py-10 text-center text-sm text-red-600">
+          <p role="alert" className="py-10 text-center text-sm text-red-600">
             Unable to load weather data: {error}
           </p>
         )}
 
         {airQualityError && (
-          <p role="alert" className="'py-105text-center text-sm text-red-600">
-            Unable to load Air Quality data: {error}
+          <p role="alert" className="'py-10 text-center text-sm text-red-600">
+            Unable to load Air Quality data: {airQualityError}
           </p>
         )}
 
-        {data && <CurrentWeather weather={data} />}
+        {data && <CurrentWeather weather={data} location={selectedLocation} unit={unit}/>}
 
-        {data && <HourlyForecast weather={data}/>}
+        {data && <HourlyForecast weather={data} unit={unit}/>}
         {/* Weekly forecast + Weather details */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
 
           <div className="lg:col-span-5">
-            {data && <WeeklyForecast weather={data}/>}
+            {data && <WeeklyForecast weather={data} unit={unit}/>}
           </div>
 
           <div className="lg:col-span-7">
-            {data && <WeatherDetails weather={data} airQuality={airQualityData}/>}
+            {data && <WeatherDetails weather={data} airQuality={airQualityData} unit={unit}/>}
           </div>
           
         </div>

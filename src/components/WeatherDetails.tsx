@@ -7,12 +7,13 @@ import {
     Eye,
 } from "lucide-react";
 
-import type { WeatherResponse } from "../types/weather";
+import type { WeatherResponse, TemperatureUnit } from "../types/weather";
 import type { AirQualityResponse } from "../types/airQuality";
 
 interface WeatherDetailsProps{
     weather: WeatherResponse;
     airQuality: AirQualityResponse | null;
+    unit: TemperatureUnit;
 };
 
 interface UVProgressBarProps{
@@ -30,7 +31,7 @@ interface AirQualityBarProps{
     text_status: string;
 };
 
-const WeatherDetails = ({weather, airQuality}: WeatherDetailsProps) => {
+const WeatherDetails = ({weather, airQuality, unit}: WeatherDetailsProps) => {
 
     // Find hourly forecast entry matching the current time
     const currentHourIndex = weather.hourly.time.findIndex(
@@ -169,7 +170,7 @@ const WeatherDetails = ({weather, airQuality}: WeatherDetailsProps) => {
 
     // For Air Quality Progress Bar
     const getAQIConfig = (aqi: number| null | undefined): AirQualityBarProps => {
-        if(!Number.isFinite(aqi) || aqi < 0){
+        if(!Number.isFinite(aqi) || Number(aqi) < 0){
             return{
                 Bars: 0,
                 Status: "none",
@@ -181,7 +182,7 @@ const WeatherDetails = ({weather, airQuality}: WeatherDetailsProps) => {
         }
 
         switch(true){
-            case (aqi <= 50):
+            case (Number(aqi) <= 50):
                 return{
                     Bars: 1,
                     Status: "Good",
@@ -190,7 +191,7 @@ const WeatherDetails = ({weather, airQuality}: WeatherDetailsProps) => {
                     bg_status: "bg-emerald-50",
                     text_status: "text-emerald-700",
                 };
-            case (aqi <= 100):
+            case (Number(aqi) <= 100):
                 return{
                     Bars: 2,
                     Status: "Moderate",
@@ -199,7 +200,7 @@ const WeatherDetails = ({weather, airQuality}: WeatherDetailsProps) => {
                     bg_status: "bg-amber-50",
                     text_status: "text-amber-700",
                 };
-            case (aqi <= 150):
+            case (Number(aqi) <= 150):
                 return{
                     Bars: 3,
                     Status: "Unhealthy for Sensitive Groups",
@@ -208,7 +209,7 @@ const WeatherDetails = ({weather, airQuality}: WeatherDetailsProps) => {
                     bg_status: "bg-orange-50",
                     text_status: "text-orange-700",
                 };
-            case (aqi <= 200):
+            case (Number(aqi) <= 200):
                 return{
                     Bars: 4,
                     Status: "Unhealthy",
@@ -217,7 +218,7 @@ const WeatherDetails = ({weather, airQuality}: WeatherDetailsProps) => {
                     bg_status: "bg-rose-50",
                     text_status: "text-rose-700",
                 };
-            case (aqi <= 300):
+            case (Number(aqi) <= 300):
                 return{
                     Bars: 5,
                     Status: "Very Unhealthy",
@@ -582,7 +583,7 @@ const WeatherDetails = ({weather, airQuality}: WeatherDetailsProps) => {
                 </div>
 
                 <p className="mt-2 text-[10px] font-medium text-[#294454]">
-                    {getVisibilityStatus(visibility)}
+                    {getVisibilityStatus(Number(visibility))}
                 </p>
 
                 <div className="mt-auto border-t border-slate-100 pt-3">

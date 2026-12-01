@@ -13,11 +13,13 @@ import {
     type LucideIcon,
 } from "lucide-react";
 
-import type { WeatherResponse } from "../types/weather";
+import type { WeatherResponse, TemperatureUnit } from "../types/weather";
+import { formatTemperature } from "../utils/temperature";
 
 // Define component's props
 interface DailyForecastProps{
     weather: WeatherResponse;
+    unit: TemperatureUnit;
 };
 
 // Convert Open-Meteo weather codes into relatable Weather Icons
@@ -39,7 +41,7 @@ const getWeatherIcon = (code: number): LucideIcon => {
 }
 
 
-const WeeklyForecast = ({weather}: DailyForecastProps) => {
+const WeeklyForecast = ({weather, unit}: DailyForecastProps) => {
 
     // Transform Open-Meteo daily arrays into forecast objects
     const weeklyData = weather.daily.time.map((date, index) => {
@@ -67,16 +69,20 @@ const WeeklyForecast = ({weather}: DailyForecastProps) => {
             condition: getWeatherIcon(weatherCode),
             weatherCode,
             rainChance: weather.daily.precipitation_probability_max[index] ?? 0,
-            minTemp: Math.round(weather.daily.temperature_2m_min[index]),
-            maxTemp: Math.round(weather.daily.temperature_2m_max[index]),
+            // numeric value
+            minTempValue: weather.daily.temperature_2m_min[index],
+            maxTempValue: weather.daily.temperature_2m_max[index],
+            // String
+            minTemp: formatTemperature(weather.daily.temperature_2m_min[index], unit),
+            maxTemp: formatTemperature(weather.daily.temperature_2m_max[index], unit),
         }
     });
 
     {/* Find the lowest and highest temperatures of the week */}
 
-    const minWeeklyTemp = Math.min(...weeklyData.map(item => item.minTemp));
+    const minWeeklyTemp = Math.min(...weeklyData.map(item => item.minTempValue));
 
-    const maxWeeklyTemp = Math.max(...weeklyData.map(item => item.maxTemp));
+    const maxWeeklyTemp = Math.max(...weeklyData.map(item => item.maxTempValue));
 
     // Calculate total temperature range
     const tempRange = maxWeeklyTemp - minWeeklyTemp;
@@ -118,8 +124,13 @@ const WeeklyForecast = ({weather}: DailyForecastProps) => {
                     const WeatherIcon = item.condition;
 
                     // Calculate temperature bar position based on weekly temperatue range
-                    const left = ((item.minTemp - minWeeklyTemp) / tempRange) * 100;
-                    const width = ((item.maxTemp - item.minTemp) / tempRange) * 100;
+                    const left = tempRange === 0
+                        ? 0
+                        : ((item.minTempValue - minWeeklyTemp) / tempRange) * 100;
+
+                    const width = tempRange === 0
+                        ? 0
+                        : ((item.maxTempValue - item.minTempValue) / tempRange) * 100;
 
                     return(
                         <div
@@ -158,7 +169,7 @@ const WeeklyForecast = ({weather}: DailyForecastProps) => {
                             <div className="flex items-center gap-2">
 
                                 <span className="w-5 text-right text-slate-400 text-[9px]">
-                                    {item.minTemp}°
+                                    {item.minTemp}
                                 </span>
 
                                 {/* Temperature Progress Bar */}
@@ -179,7 +190,7 @@ const WeeklyForecast = ({weather}: DailyForecastProps) => {
                                 </div>
 
                                 <span className="w-5 text-[9px] font-medium text-[#294454]">
-                                    {item.maxTemp}°
+                                    {item.maxTemp}
                                 </span>
                             </div>
                         </div>

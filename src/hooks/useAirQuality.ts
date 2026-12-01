@@ -38,9 +38,6 @@ export const useAirQuality = (
                     controller.signal
                 );
 
-                // testing
-                console.log(data);
-
                 setAirQualityState({
                     data,
                     isLoading: false,
