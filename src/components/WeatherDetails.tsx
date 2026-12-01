@@ -7,13 +7,12 @@ import {
     Eye,
 } from "lucide-react";
 
-import type { WeatherResponse, TemperatureUnit } from "../types/weather";
+import type { WeatherResponse } from "../types/weather";
 import type { AirQualityResponse } from "../types/airQuality";
 
 interface WeatherDetailsProps{
     weather: WeatherResponse;
     airQuality: AirQualityResponse | null;
-    unit: TemperatureUnit;
 };
 
 interface UVProgressBarProps{
@@ -31,7 +30,7 @@ interface AirQualityBarProps{
     text_status: string;
 };
 
-const WeatherDetails = ({weather, airQuality, unit}: WeatherDetailsProps) => {
+const WeatherDetails = ({weather, airQuality}: WeatherDetailsProps) => {
 
     // Find hourly forecast entry matching the current time
     const currentHourIndex = weather.hourly.time.findIndex(

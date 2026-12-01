@@ -110,7 +110,7 @@ const App = () => {
           </div>
 
           <div className="lg:col-span-7">
-            {data && <WeatherDetails weather={data} airQuality={airQualityData} unit={unit}/>}
+            {data && <WeatherDetails weather={data} airQuality={airQualityData}/>}
           </div>
           
         </div>
