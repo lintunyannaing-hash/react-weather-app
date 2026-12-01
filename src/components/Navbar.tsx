@@ -1,19 +1,160 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   CloudSun,
   Search,
   Menu,
   X
 } from 'lucide-react';
+import { searchCities } from "../services/geocodingService";
+import type { Location } from "../types/location";
+import type { TemperatureUnit } from "../types/weather";
 
-type TemperatureUnit = 'C' | 'F';
+interface NavbarProps {
+  onLocationSelect: (location: Location) => void;
+  unit: TemperatureUnit;
+  onUnitChange: (unit: TemperatureUnit) => void;
+};
 
-const Navbar = () => {
-  const [unit, setUnit] = useState<TemperatureUnit>('C');
+const Navbar = ({ onLocationSelect, unit, onUnitChange }: NavbarProps) => {
+
+
+  // Search Operation component
+  const [searchQuery, setSearchQuery] = useState("");
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   // Search cities function for moblie UI
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [selected, setSelected] = useState("overview");
+
+  useEffect(() => {
+    const trimmedQuery: string = searchQuery.trim();
+
+    if(trimmedQuery.length < 2){
+      setLocations([]);
+      setIsSearching(false);
+      setSearchError(null);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    // Clear old suggestions while preparing a new search
+    setLocations([]);
+    setSearchError(null);
+
+    const timeOutId = window.setTimeout(async() => {
+      try{
+
+        setIsSearching(true);
+
+        const results = await searchCities(
+          trimmedQuery,
+          controller.signal
+        );
+
+        setLocations(results);
+
+      } catch (error) {
+
+        if (controller.signal.aborted){
+          return;
+        }
+
+        setSearchError(
+          error instanceof Error
+            ? error.message
+            : "Unable to search for locations"
+        );
+
+      } finally {
+
+        if(!controller.signal.aborted){
+          setIsSearching(false);
+        };
+
+      }
+    }, 400);
+
+    // Cleanup: cancel the timer and previous request
+    return() => {
+      window.clearTimeout(timeOutId);
+      controller.abort();
+    };
+
+  }, [searchQuery]);
+
+  const handleLocationSelect = (location: Location) => {
+    onLocationSelect(location);
+
+    setSearchQuery("");
+    setLocations([]);
+    setSearchError(null);
+    setIsSearchOpen(false);
+  };
+
+  // Search Result or Search Place
+  const renderSearchResults = () => {
+    if(searchQuery.trim().length < 2){
+      return null;
+    }
+
+    return (
+      <div
+        className="absolute left-0 right-0 top-full z-50 mt-2
+        overflow-hidden rounded-xl border border-slate-200
+        bg-white shadow-lg"
+        role="listbox"
+        aria-label="Location suggestions"
+        aria-expanded={locations.length > 0 || isSearching}
+      >
+        {isSearching && (
+          <p className="p-3 text-xs text-slate-500">
+            Searching locations...
+          </p>
+        )}
+
+        {searchError && (
+          <p role="alert" className="p-3 text-xs text-red-600">
+            {searchError}
+          </p>
+        )}
+
+        {!isSearching && !searchError && locations.length === 0 && (
+          <p className="p-3 text-xs text-slate-500">
+            No locations found
+          </p>
+        )}
+
+        {locations.map((location) => (
+          <button
+            key={location.id}
+            type="button"
+            role="option"
+            aria-selected={false}
+            onClick={() => handleLocationSelect(location)}
+            className="flex w-full flex-col items-start gap-1
+            px-4 py-4 text-left hover:bg-slate-50"
+          >
+            <span className="text-sm font-medium text-slate-800">
+              {location.name}
+            </span>
+
+            <span className="text-xs text-slate-500">
+              {
+                [location.admin1, location.country]
+                  .filter(Boolean)
+                  .join(", ")
+              }
+            </span>
+          </button>
+        ))}
+      </div>
+    )
+  }
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-100 bg-white">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -56,16 +197,24 @@ const Navbar = () => {
         {/* Search and temperatue selector */}
         <div className="flex min-w-0 items-center gap-2">
 
-          {/* Search */}
-          <label className="hidden w-40 items-center gap-2 rounded-full bg-slate-100 px-3 py-2 sm:flex lg:w-48">
-            <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+          {/* Desktop Search */}
+          <div className="relative hidden w-40 sm:block lg:w-48">
+            <label className="flex items-center gap-2 rounded-full bg-slate-100 px-3 py-2">
+              <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
 
-            <input 
-              type="search"
-              placeholder="Search city or ZIP code"
-              className="w-full min-w-0 bg-transparent text-xs text-slate-700 outline-none placeholder:text-slate-400"
-            />
-          </label>
+              <input
+                type="search"
+                placeholder="Search city or ZIP code"
+                aria-label="Search for a city"
+                className="w-full min-w-0 bg-transparent text-xs
+                text-slate-700 outline-none placeholder:text-slate-400"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+              />
+            </label>
+
+            {renderSearchResults()}
+          </div>
 
           {/* Mobile Search icon */}
           <button
@@ -85,7 +234,7 @@ const Navbar = () => {
           <div className="flex shrink-0 items-center rounded-full border border-slate-200 p-0.5">
             <button
               type="button"
-              onClick={() => setUnit('C')}
+              onClick={() => onUnitChange('C')}
               aria-pressed={unit === 'C'}
               className={`rounded-full px-2 py-1 text-xs transition ${
                   unit === 'C'
@@ -97,7 +246,7 @@ const Navbar = () => {
             </button>
             <button
               type="button"
-              onClick={() => setUnit('F')}
+              onClick={() => onUnitChange('F')}
               aria-pressed={unit === 'F'}
               className={`rounded-full px-2 py-1 text-xs transition ${
                   unit === 'F'
@@ -146,16 +295,22 @@ const Navbar = () => {
         </nav>
       )}
 
-      {/* For Mobile Search Field */}
-        {isSearchOpen && (
-          <div className="px-4 pb-3 sm:hidden">
-            <input 
-              type="search" 
-              placeholder="Search city or ZIP code"
-              className="w-full rounded-full bg-slate-100 px-4 py-3  text-sm outline-none"
-            />
-          </div>
-        )}
+      {/* Mobile Search Field */}
+      {isSearchOpen && (
+        <div className="relative px-4 pb-3 sm:hidden">
+          <input
+            type="search"
+            placeholder="Search city or ZIP code"
+            aria-label="Search for a city"
+            className="w-full rounded-full bg-slate-100 px-4 py-3
+            text-sm outline-none"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+          />
+
+          {renderSearchResults()}
+        </div>
+      )}
     </header>
   )
 }

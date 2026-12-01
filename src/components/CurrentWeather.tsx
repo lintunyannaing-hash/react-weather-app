@@ -20,10 +20,15 @@ import {
 import heroImage from "../assets/heroImage.jpg";
 
 // import type for props that come from App.tsx
-import type { WeatherResponse, CurrentWeatherData } from "../types/weather";
+import type { WeatherResponse, CurrentWeatherData, TemperatureUnit } from "../types/weather";
+import type { Location } from "../types/location";
+
+import { formatTemperature } from "../utils/temperature";
 
 interface CurrentWeatherProps {
     weather: WeatherResponse;
+    location: Location;
+    unit: TemperatureUnit;
 };
 
 // Convert Open-Meteo weather codes into readable descriptions
@@ -78,14 +83,14 @@ const getWeatherColor = (code: number): string => {
     return "text-slate-400";
 };
 
-const CurrentWeather = ({weather}: CurrentWeatherProps) => {
+const CurrentWeather = ({weather, location, unit}: CurrentWeatherProps) => {
     const current = weather.current; // current is an object that holds data from API
     const today = weather.daily; // today also is an object
 
-    const temperature = Math.round(current.temperature_2m);
-    const feelsLike = Math.round(current.apparent_temperature);
-    const high = Math.round(today.temperature_2m_max[0]);
-    const low = Math.round(today.temperature_2m_min[0]);
+    const temperature = formatTemperature(current.temperature_2m, unit);
+    const feelsLike = formatTemperature(current.apparent_temperature, unit);
+    const high = formatTemperature(today.temperature_2m_max[0], unit);
+    const low = formatTemperature(today.temperature_2m_min[0], unit);
     const description = getWeatherDescription(current.weather_code);
 
     const windSpeed = Math.round(current.wind_speed_10m);
@@ -140,12 +145,14 @@ const CurrentWeather = ({weather}: CurrentWeatherProps) => {
             <div className="space-y-1">
                 <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-slate-500">
                     <MapPin size={11} />
-                    California, United States
+                    {[location.admin1, location.country]
+                        .filter(Boolean)
+                        .join(", ")}
                 </div>
                 
                 <div className="flex items-center gap-2">
                     <h1 className="font-serif text-2xl text-[#294454] sm:text-3xl">
-                        San Franciso
+                        {location.name}
                     </h1>
 
                     <button
@@ -233,7 +240,7 @@ const CurrentWeather = ({weather}: CurrentWeatherProps) => {
                 <div className="flex flex-wrap items-center gap-3 sm:gap-5">
 
                     <span className="text-6xl font-light tracking-tight text-[#243f50] sm:text-7xl">
-                        {temperature}°
+                        {temperature}
                     </span>
 
                     <div className="space-y-1">
@@ -248,7 +255,7 @@ const CurrentWeather = ({weather}: CurrentWeatherProps) => {
                         </p>
 
                         <p className="text-[11px] text-[#536d7a]">
-                            Feels like {feelsLike}° · H: {high}° · L: {low}°
+                            Feels like {feelsLike} · H: {high} · L: {low}
                         </p>
                     </div>
                 </div>

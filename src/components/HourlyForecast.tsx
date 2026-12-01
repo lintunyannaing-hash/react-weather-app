@@ -17,11 +17,13 @@ import {
 
 import { useRef } from "react";
 // type from weather.ts
-import type { WeatherResponse } from "../types/weather";
+import type { WeatherResponse, TemperatureUnit } from "../types/weather";
+import { formatTemperature } from "../utils/temperature";
 
 // Define the components's props
 interface HourlyForecastProps{
     weather: WeatherResponse;
+    unit: TemperatureUnit;
 };
 
 // Convert Open-Meteo weather codes into relatable Weather Icons
@@ -59,7 +61,7 @@ const getWeatherColor = (code: number): string => {
     return "text-slate-400";
 };
 
-const HourlyForecast = ({weather}: HourlyForecastProps) => {
+const HourlyForecast = ({weather, unit}: HourlyForecastProps) => {
 
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -199,7 +201,7 @@ const HourlyForecast = ({weather}: HourlyForecastProps) => {
 
                             {/* Temperature */}
                             <span className="text-base font-medium text-[#294454]">
-                                {Math.round(hour.temperature)}°
+                                {formatTemperature(hour.temperature, unit)}
                             </span>
 
                             {/* Rain Probability */}
