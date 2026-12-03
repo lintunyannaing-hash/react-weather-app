@@ -11,8 +11,8 @@ interface WeatherState {
 };
 
 export const useWeather = (
-    latitude?: number,
-    longitude?: number
+    latitude: number,
+    longitude: number
 ) => {
     const [weatherState, setWeatherState] = useState<WeatherState>({
         data: null,
@@ -20,16 +20,22 @@ export const useWeather = (
         error: null,
     });
 
+    const [retryCount, setRetryCount] = useState(0);
+
+    const refetch = () => {
+        setRetryCount((previousCount) => previousCount + 1);
+    }
+
     useEffect(() => {
         const controller = new AbortController();
 
         const fetchWeather = async() => {
             try{
-                setWeatherState((previousState) => ({
-                    ...previousState,
+                setWeatherState({
+                    data: null,
                     isLoading: true,
                     error: null,
-                }));
+                });
 
                 const data = await getWeatherData(
                     latitude,
@@ -65,7 +71,10 @@ export const useWeather = (
             controller.abort();
         };
 
-    }, [latitude, longitude]);
+    }, [latitude, longitude, retryCount]);
 
-    return weatherState;
+    return {
+        ...weatherState,
+        refetch,
+    }
 }

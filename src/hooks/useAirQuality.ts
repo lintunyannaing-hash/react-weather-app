@@ -21,17 +21,22 @@ export const useAirQuality = (
             error: null,
         });
 
+    const [retryCount, setRetryCount] = useState(0);
+
+    const refetch = () => {
+        setRetryCount((previousState) => previousState + 1);
+    };
+
     useEffect(() => {
         const controller = new AbortController();
 
         const fetchAirQuality = async() => {
             try{
-                setAirQualityState((prevState) => ({
-                    ...prevState,
+                setAirQualityState({
+                    data: null,
                     isLoading: true,
                     error: null,
-                }));
-
+                });
                 const data = await getAirQualityData(
                     latitude,
                     longitude,
@@ -64,7 +69,10 @@ export const useAirQuality = (
         return() => {
             controller.abort();
         };
-    }, [latitude, longitude]);
+    }, [latitude, longitude, retryCount]);
 
-    return airQualityState;
+    return {
+        ...airQualityState,
+        refetch,
+    }
 }

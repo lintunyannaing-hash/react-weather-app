@@ -29,27 +29,33 @@ const Navbar = ({ onLocationSelect, unit, onUnitChange }: NavbarProps) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [selected, setSelected] = useState("overview");
 
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+
+    if (value.trim().length < 2) {
+        setLocations([]);
+        setIsSearching(false);
+        setSearchError(null);
+        return;
+    }
+
+    // Clear old results while preparing the next search
+    setLocations([]);
+    setSearchError(null);
+    setIsSearching(true);
+  };
+
   useEffect(() => {
     const trimmedQuery: string = searchQuery.trim();
 
     if(trimmedQuery.length < 2){
-      setLocations([]);
-      setIsSearching(false);
-      setSearchError(null);
       return;
     }
 
     const controller = new AbortController();
 
-    // Clear old suggestions while preparing a new search
-    setLocations([]);
-    setSearchError(null);
-
     const timeOutId = window.setTimeout(async() => {
       try{
-
-        setIsSearching(true);
-
         const results = await searchCities(
           trimmedQuery,
           controller.signal
@@ -92,6 +98,7 @@ const Navbar = ({ onLocationSelect, unit, onUnitChange }: NavbarProps) => {
     setSearchQuery("");
     setLocations([]);
     setSearchError(null);
+    setIsSearchOpen(false);
     setIsSearchOpen(false);
   };
 
@@ -209,7 +216,7 @@ const Navbar = ({ onLocationSelect, unit, onUnitChange }: NavbarProps) => {
                 className="w-full min-w-0 bg-transparent text-xs
                 text-slate-700 outline-none placeholder:text-slate-400"
                 value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
+                onChange={(event) => handleSearchChange(event.target.value)}
               />
             </label>
 

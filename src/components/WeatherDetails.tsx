@@ -13,6 +13,9 @@ import type { AirQualityResponse } from "../types/airQuality";
 interface WeatherDetailsProps{
     weather: WeatherResponse;
     airQuality: AirQualityResponse | null;
+    isAirQualityLoading: boolean;
+    airQualityError: string | null;
+    refetchAirQuality: () => void;
 };
 
 interface UVProgressBarProps{
@@ -30,7 +33,7 @@ interface AirQualityBarProps{
     text_status: string;
 };
 
-const WeatherDetails = ({weather, airQuality}: WeatherDetailsProps) => {
+const WeatherDetails = ({weather, airQuality, isAirQualityLoading, airQualityError, refetchAirQuality}: WeatherDetailsProps) => {
 
     // Find hourly forecast entry matching the current time
     const currentHourIndex = weather.hourly.time.findIndex(
@@ -448,6 +451,7 @@ const WeatherDetails = ({weather, airQuality}: WeatherDetailsProps) => {
                 </p>
             </article>
 
+            
             {/* Air Quality */}
             <article className="flex min-h-[190px] flex-col rounded-xl bg-white p-4">
 
@@ -458,40 +462,80 @@ const WeatherDetails = ({weather, airQuality}: WeatherDetailsProps) => {
                     </span>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between">
-                    <span className="text-3xl font-normal text-[#294454]">
-                        {airQualityIndex}
-                    </span>
-
-                    <span 
-                        className={`rounded-full px-2 py-1 text-[10px] ${bg_status} ${text_status}`}
+                {isAirQualityLoading ? (
+                    <div
+                        role="status"
+                        aria-label="Loading air quality"
+                        className="mt-5 animate-pulse motion-reduce:animate-none space-y-4"
                     >
-                        {Status}
-                    </span>
-                </div>
+                        <div className="h-8 w-20 rounded bg-slate-200" />
+                        <div className="h-[3px] w-full rounded bg-slate-200" />
+                        <div className="h-3 w-full rounded bg-slate-100" />
+                        <span className="sr-only">
+                            Loading air-quality information...
+                        </span>
+                    </div>
+                ) : airQualityError ? (
+                    <div
+                        role="alert"
+                        className="mt-5 flex flex-1 flex-col justify-center"
+                    >
+                        <p className="text-sm font-medium text-red-600">
+                            Air quality unavailable
+                        </p>
+                        <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
+                            We couldn't retrieve air-quality information.
+                        </p>
 
-                {/* Air quality indicator */}
-                <div className="mt-4 grid grid-cols-5 gap-1">
-                    {[1, 2, 3, 4, 5].map((step) => (
-                        <div
-                            key={step}
-                            className={`h-[3px] rounded-full transition-colors duration-300
-                                ${
-                                    step <= Bars ? Color: "bg-slate-200"
-                                }
-                            `}
-                        ></div>
-                    ))}
-                </div>
+                        <button
+                            onClick={refetchAirQuality}
+                            className="mt-3 w-fit rounded-lg bg-[#294454] px-4 py-2 text-xs font-medium
+                            text-white transition hover:bg-[#1e3542] focus-visible:outline-offset-2
+                            focus-visible:outline-[#294454] focus-visible:outline-2"
+                        >
+                            Try Again
+                        </button>
+                    </div>
+                ) : airQuality ? (
+                    <>
+                        <div className="mt-4 flex items-center justify-between">
+                            <span className="text-3xl font-normal text-[#294454]">
+                                {airQualityIndex}
+                            </span>
 
-                <p className="font-medium text-[12px] text-[#294454] mt-5">
-                    {Advice}
-                </p>
+                            <span
+                                className={`rounded-full px-2 py-1 text-[10px] ${bg_status} ${text_status}`}
+                            >
+                                {Status}
+                            </span>
+                        </div>
 
-                <p className="mt-1 text-[10px] text-slate-400">
-                    US AQI · PM2.5: {PM2_5?.toFixed(1) ?? "--"} µg/m³
-                </p>  
+                        <div className="mt-4 grid grid-cols-5 gap-1">
+                            {[1, 2, 3, 4, 5].map((step) => (
+                                <div
+                                    key={step}
+                                    className={`h-[3px] rounded-full transition-colors duration-300 ${
+                                        step <= Bars ? Color : "bg-slate-200"
+                                    }`}
+                                />
+                            ))}
+                        </div>
+
+                        <p className="mt-5 text-[12px] font-medium text-[#294454]">
+                            {Advice}
+                        </p>
+
+                        <p className="mt-1 text-[10px] text-slate-400">
+                            US AQI · PM2.5: {PM2_5?.toFixed(1) ?? "--"} µg/m³
+                        </p>
+                    </>
+                ) : (
+                    <p className="mt-5 text-sm text-slate-400">
+                        Air-quality information is currently unavailable.
+                    </p>
+                )}
             </article>
+
 
             {/* 5. Sunrise and Sunset */}
             <article className="flex min-h-[190px] flex-col rounded-xl bg-white p-4">
