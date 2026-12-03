@@ -6,6 +6,7 @@ import HourlyForecast from "./components/HourlyForecast";
 import Navbar from "./components/Navbar";
 import WeatherDetails from "./components/WeatherDetails";
 import WeeklyForecast from "./components/WeeklyForecast";
+import WeatherLoading from "./components/WeatherLoading";
 
 import { useWeather } from "./hooks/useWeather";
 import { useAirQuality } from "./hooks/useAirQuality";
@@ -31,7 +32,12 @@ const App = () => {
   });
 
   // Weather State
-  const { data, isLoading, error } = useWeather(
+  const { 
+      data, 
+      isLoading, 
+      error,
+      refetch: refetchWeather
+    } = useWeather(
     selectedLocation.latitude,
     selectedLocation.longitude,
   );
@@ -41,6 +47,7 @@ const App = () => {
       data: airQualityData,
       isLoading: isAirQualityLoading,
       error: airQualityError,
+      refetch: refetchAirQuality,
   } = useAirQuality(selectedLocation.latitude, selectedLocation.longitude);
 
 
@@ -75,55 +82,63 @@ const App = () => {
       />
       <main id="overview" className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         
-        {isLoading && (
-          <p className="py-10 text-center text-sm text-slate-500">
-            Loading weather data...
-          </p>
-        )}
+        {isLoading ? (
+            <WeatherLoading />
+          ) : error ? (
+            <div className="flex flex-col items-center gap-3 py-10">
+              <p role="alert" className="text-center text-sm text-red-600">
+                  Unable to load weather data: {error}
+              </p>
 
-        {isAirQualityLoading && (
-          <p className="py-15 text-center text-sm text-slate-500">
-            Loading Air Quality data...
-          </p>
-        )}
+              <button
+                  onClick={refetchWeather}
+                  className="rounded-lg bg-[#294454] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#1e3542]"
+              >
+                  Try Again
+              </button>
 
-        {error && (
-          <p role="alert" className="py-10 text-center text-sm text-red-600">
-            Unable to load weather data: {error}
-          </p>
-        )}
+            </div>
+          ) : data ? (
+            <>
+              <CurrentWeather
+                weather={data}
+                location={selectedLocation}
+                unit={unit}
+              />
 
-        {airQualityError && (
-          <p role="alert" className="'py-10 text-center text-sm text-red-600">
-            Unable to load Air Quality data: {airQualityError}
-          </p>
-        )}
+              <HourlyForecast weather={data} unit={unit}/>
 
-        {data && <CurrentWeather weather={data} location={selectedLocation} unit={unit}/>}
+              {/* Weekly forecast + Weather details */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
 
-        {data && <HourlyForecast weather={data} unit={unit}/>}
-        {/* Weekly forecast + Weather details */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                <div className="lg:col-span-5">
+                  <WeeklyForecast weather={data} unit={unit} />
+                </div>
 
-          <div className="lg:col-span-5">
-            {data && <WeeklyForecast weather={data} unit={unit}/>}
-          </div>
+                <div className="lg:col-span-7">
+                  <WeatherDetails 
+                    weather={data} 
+                    airQuality={airQualityData} 
+                    isAirQualityLoading={isAirQualityLoading} 
+                    airQualityError={airQualityError}
+                    refetchAirQuality={refetchAirQuality}
+                  />
+                </div>
+                
+              </div>
 
-          <div className="lg:col-span-7">
-            {data && <WeatherDetails weather={data} airQuality={airQualityData} unit={unit}/>}
-          </div>
-          
-        </div>
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] text-slate-500 font-medium">
+                  Weather for the way you live. Forecast data from Open-Meteo.
+                </p>
 
-        <div className="flex items-center justify-between">
-          <p className="text-[10px] text-slate-500 font-medium">
-            Weather for the way you live. Forecast data from Open-Meteo.
-          </p>
-
-          <p className="text-[10px] text-slate-500 font-medium">
-            All time in {data?.timezone_abbreviation} . Updated at {updatedTime}
-          </p>
-        </div>
+                <p className="text-[10px] text-slate-500 font-medium">
+                  All time in {data?.timezone_abbreviation} . Updated at {updatedTime}
+                </p>
+              </div>
+            </>
+          ) : null
+        }
       </main>
       <Footer />                           
     </div>

@@ -19,6 +19,8 @@ import {
 
 import heroImage from "../assets/heroImage.jpg";
 
+import { createElement } from "react";
+
 // import type for props that come from App.tsx
 import type { WeatherResponse, CurrentWeatherData, TemperatureUnit } from "../types/weather";
 import type { Location } from "../types/location";
@@ -244,11 +246,11 @@ const CurrentWeather = ({weather, location, unit}: CurrentWeatherProps) => {
                     </span>
 
                     <div className="space-y-1">
-                        <WeatherIcon
-                            size={28}
-                            strokeWidth={1.3}
-                            className={WeatherColor}
-                        />
+                        {createElement(WeatherIcon, {
+                            size: 28,
+                            strokeWidth: 1.3,
+                            className: WeatherColor,
+                        })}
 
                         <p className="text-sm font-medium text-[#294454]">
                             {description}
